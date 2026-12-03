@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import wav as w
 import numpy as np
 import librosa as li
+import ros
 from scipy.io.wavfile import write
 
 Amp=1#amplitude of gloattl signal
@@ -11,21 +12,6 @@ Period0=1/100#  [s] okres pulsu
 Open_time=0.3#part of pulse period when glottis is open
 Transition_time=0.1#part of pulse period when glottis opens/closes
 
-def Ros_src(t,T0,fs,A):
-    
-    tp=t%(T0*fs)
-    To=T0*fs*Open_time#time of period when glottis is open
-    Too=To*Transition_time
-    Tc=To*(1-Transition_time)#time of period when glottis is closing 
-    
-    if(tp<=Too):
-        out=0.5*A*(1-np.cos(np.pi*tp/Too))
-    elif(tp<=To):
-        out=A*np.cos(np.pi*(tp-Too)/(2*Tc))
-    else:
-        out=0
-
-    return out
 
 
 def plot_sig_and_mel(sig,src,fs):
@@ -66,6 +52,33 @@ def do_src(sim_tim,fs):
 
 src=do_src(sim_tim,fs)
 out=np.zeros(src.shape[0])
+
+
+letter="a"
+
+
+
+    
+
+def loop(let,time,fs):
+
+
+
+
+    src=np.zeros(time*fs)
+    sectoins_sec=[1,1,1]
+    
+    c=1
+
+    for i in range(time*fs):
+        
+
+        if(i == int(np.sum(sectoins_sec[0:c])*int(fs)) and c < len(sectoins_sec) ):
+            
+
+            klatt(src[])
+
+            c+=1 # breakpoints at next timestops
 
 
 
