@@ -1,97 +1,110 @@
 from scipy import signal as si
-from scipy import fft as f
-import matplotlib.pyplot as plt
+from scipy import fft as ff
+#import matplotlib.pyplot as plt
 import wav as w
 import numpy as np
-import librosa as li
-import ros
+# import librosa as li
 from scipy.io.wavfile import write
-
-Amp=1#amplitude of gloattl signal
-Period0=1/100#  [s] okres pulsu
-Open_time=0.3#part of pulse period when glottis is open
-Transition_time=0.1#part of pulse period when glottis opens/closes
+import ros
+import letters as l
+import plot as plo
 
 
+Amp = 0.5 #amplitude of gloattl signal
+Period0 = 1 / 100 #[s] okres pulsu
+Open_time = 0.3 #part of pulse period when glottis is open
+Transition_time = 0.01 #part of pulse period when glottis opens/closes
+fs = 48000
 
-def plot_sig_and_mel(sig,src,fs):
+def Klatt(f, w, src):
+    global fs
+    T = 1 / fs
+    n = src.shape[0]
+    y = np.zeros(n)
+    gamma = -np.exp(-2 * np.pi * w * T)
+    betta = 2 * np.exp(- np.pi * w * T) * np.cos(2 * np.pi * f * T)
+    alfa = 1 - betta - gamma
+    y[0] = alfa * src[0] 
+    y[1] = alfa * src[1] + betta * y[0]
+    for i in range(2, n):
+        y[i] = alfa * src[i] + betta * y[i - 1] + gamma * y[i - 2]
+    return y 
 
-    amp=li.feature.melspectrogram(y=sig, sr=fs, n_fft=1024, hop_length=256)
-    amp_dB=li.power_to_db(amp,ref=np.max)
-
-    ampp=li.feature.melspectrogram(y=src, sr=fs, n_fft=1024, hop_length=256)
-    amp_dBb=li.power_to_db(ampp,ref=np.max)
-
-    plt.figure(figsize=(8, 10), layout='constrained')
-    plt.subplot(2,1,1)
-    plt.title(f"fs:{fs}Hz") 
-    li.display.specshow(amp_dB, sr=fs, hop_length=256, x_axis='time', y_axis='mel', cmap='inferno')
-    
-    plt.subplot(2,1,2)
-    li.display.specshow(amp_dBb, sr=fs, hop_length=256, x_axis='time', y_axis='mel', cmap='inferno')
-    #plt.plot(sig)
-
-
-    plt.grid()
-    plt.show()
 
 
 
 
 sim_tim=3
-fs=48000
 
 
 f0=100
+
 def do_src(sim_tim,fs):
+    global Amp, Period0, Open_time, Transition_time
+    ros_class = ros.source_sig(Amp, Period0, Open_time, Transition_time)
     T0=f0**-1
     src=np.zeros(sim_tim*fs)
     for i in range(0,sim_tim*fs):
-        src[i]=Ros_src(i,T0,fs,1)
+        src[i] = ros_class.Ros_src(T0,fs)
     return src
 
-src=do_src(sim_tim,fs)
-out=np.zeros(src.shape[0])
 
 
-letter="a"
+src = do_src(sim_tim, fs)
+out = np.zeros(src.shape[0])
 
 
+letter="e"
 
-    
 
 def loop(let,time,fs):
 
-
-
-
+    text = "aiu"
+    
     src=np.zeros(time*fs)
     sectoins_sec=[1,1,1]
     
     c=1
 
-    for i in range(time*fs):
-        
-
-        if(i == int(np.sum(sectoins_sec[0:c])*int(fs)) and c < len(sectoins_sec) ):
+    # for i in range(time*fs):
             
-
-            klatt(src[])
-
-            c+=1 # breakpoints at next timestops
-
-
-
-
-
+        # klatt(src[])
 
 
 if np.max(np.abs(src)) > 0:
     sig=src/np.max(np.abs(src))
 
-plot_sig_and_mel(sig,src,fs)
-write("121hz_a_d100980.wav",int(fs),(sig*32767))
+out0 = Klatt(l.letters[letter].F1, l.letters[letter].width, src)
+out1 = Klatt(l.letters[letter].F2, l.letters[letter].width, src)
+out2 = Klatt(2500,110, src)
+out3 = Klatt(3500,6000, src)
 
+out=out0+out1+out2+out3
+
+rat=1/(2*fs)
+
+ross = ros.source_sig(Amp, Period0, Open_time, Transition_time)
+ross.get_noise_range(fs)
+ouut=np.zeros(2*fs)
+ouutt=np.zeros(2*fs)
+ouuttt=np.zeros(2*fs)
+for i in range(2*fs):
+    ouutt[i]=ross.noise()
+    ouuttt[i]=ross.Ros_src(i,fs)
+
+    ouut[i]=ross.ratio_noise_sig(rat,i,fs)
+    rat+=1/(2*fs)
+
+print("min",ross.noise_range)
+print("max",np.max(src))
+print("min",np.min(src))
+
+
+
+
+plo.plot_sig_and_mel(ouut,ouuttt,fs)
+#plot_sig_and_mel(sig,src,fs)
+w.write_wav(out,fs,letter)
 
 
 
