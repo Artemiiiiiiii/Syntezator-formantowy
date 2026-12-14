@@ -9,6 +9,8 @@ import ros
 import letters as l
 import plot as plo
 
+from letters import phoneme_lut
+
 
 Amp = 0.5 #amplitude of gloattl signal
 Period0 = 1 / 100 #[s] okres pulsu
@@ -74,12 +76,12 @@ def loop(let,time,fs):
 if np.max(np.abs(src)) > 0:
     sig=src/np.max(np.abs(src))
 
-out0 = Klatt(l.letters[letter].F1, l.letters[letter].width, src)
-out1 = Klatt(l.letters[letter].F2, l.letters[letter].width, src)
+#out0 = Klatt(l.letters[letter].F1, l.letters[letter].width, src)
+#out1 = Klatt(l.letters[letter].F2, l.letters[letter].width, src)
 out2 = Klatt(2500,110, src)
 out3 = Klatt(3500,6000, src)
 
-out=out0+out1+out2+out3
+#out=out0+out1+out2+out3
 
 rat=1/(2*fs)
 
@@ -88,12 +90,51 @@ ross.get_noise_range(fs)
 ouut=np.zeros(2*fs)
 ouutt=np.zeros(2*fs)
 ouuttt=np.zeros(2*fs)
-for i in range(2*fs):
+for i in range(2):
     ouutt[i]=ross.noise()
     ouuttt[i]=ross.Ros_src(i,fs)
 
     ouut[i]=ross.ratio_noise_sig(rat,i,fs)
     rat+=1/(2*fs)
+
+def test():
+    
+
+    F4=5000
+    F5=7000
+
+    fs= 44100
+
+    for i in phoneme_lut:
+        
+        lit= phoneme_lut.get(i)
+        print(lit)
+        #time in sec
+        time_in_sec=lit.norm_dur*10**-3
+        
+        #set noise/source ratio for source
+    #    src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
+        rat=lit.noise_ratio  
+        
+        for j in range(time_in_sec*fs):
+
+            ouut[i]=ross.ratio_noise_sig(rat,i,fs)
+
+
+
+
+
+test()
+
+
+
+
+
+
+
+
+
+
 
 print("min",ross.noise_range)
 print("max",np.max(src))

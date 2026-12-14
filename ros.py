@@ -23,8 +23,8 @@ class source_sig:
     def ratio_noise_sig(self,rat,t,fs):
         self.Ros_src(t,fs)
         self.noise()
-        print("ros",self.ros_out)
-        print("noi",self.noise_out)
+        #print("ros",self.ros_out)
+        #print("noi",self.noise_out)
         self.comb_out=self.ros_out+self.noise_out*((rat))
         return self.comb_out            
 
