@@ -37,7 +37,7 @@ def antyKlatt(f, w, src, fs):
     n = src.shape[0]
     y = np.zeros(n)
     gamma = -np.exp(-2 * np.pi * w * T)
-    betta = 2 * np.exp(- np.pi * w * T) * np.cos(2 * np.pi * f * T)
+    betta = 2 * np.exp(-np.pi * w * T) * np.cos(2 * np.pi * f * T)
     alfa = 1 - betta - gamma
     a = 1  / alfa
     b = -betta / a
@@ -50,12 +50,7 @@ def antyKlatt(f, w, src, fs):
         y[i] = a * src[i] + b * src[i - 1] + c * src[i - 2]
     return y 
 
-
-
-
-
 sim_tim=3
-
 
 f0=100
 
@@ -116,47 +111,50 @@ for i in range(2*fs):
     rat+=1/(2*fs)
 
 def test():
-    
-
+    global ross
     F4=5000
     F5=7000
 
-    fs= 44100
-
+    fs = 44100
+    chunks = []
+    Time = 0 
     for i in phoneme_lut:
         
         lit = phoneme_lut.get(i)
-        print(lit)
+        # print(lit)
         #time in sec
-        time_in_sec=lit.norm_dur*10**-3
-        
+        time_in_sec = lit.norm_dur*10**-2
+        Time += time_in_sec
         #set noise/source ratio for source
-    #    src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
-        rat=lit.noise_ratio  
+        #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
+        if lit.type == "plsive":
+            ross.Amp = 0.7
+        else:
+            ross.Amp = 0.5
         
-        for j in range(time_in_sec*fs):
+        rat = lit.noise_ratio  
+        src = np.zeros(int(time_in_sec * fs))
+        for j in range(int(time_in_sec * fs)):
+            src[j]=ross.ratio_noise_sig(rat,i,fs)
+        out0 = Klatt(lit.F1, lit.width, src, fs)
+        out1 = Klatt(lit.F2, lit.width, src, fs)
+        out2 = Klatt(lit.F3, lit.width, src, fs)
+        out3 = Klatt(F4, lit.width, src, fs)
+        out4 = Klatt(F5, lit.width, src, fs)
+        out = out0 + out1 + out2 + out3 + out4
+        chunks.append(out)
+    finale_out = np.concatenate(chunks)
+    w.write_wav(finale_out, fs, "wszystko")
+    print(Time)
 
-            ouut[i]=ross.ratio_noise_sig(rat,i,fs)
-
-
-
-
+        
+        
 
 test()
 
-
-
-
-
-
-
-
-
-
-
-print("min",ross.noise_range)
-print("max",np.max(src))
-print("min",np.min(src))
+# print("min",ross.noise_range)
+# print("max",np.max(src))
+# print("min",np.min(src))
 
 plo.plot_sig_and_mel(ouut,ouuttt,fs)
 #plot_sig_and_mel(sig,src,fs)

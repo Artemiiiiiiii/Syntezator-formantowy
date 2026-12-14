@@ -5,10 +5,10 @@ import random as r
 class source_sig:
 
     def __init__(self,amp,per0,O_tim,T_tim):
-        self.Amp=amp#amplitude of gloattl signal
-        self.Period0=per0#  [s] okres pulsu
-        self.Open_time=O_tim#part of pulse period when glottis is open
-        self.Transition_time=T_tim#part of pulse period when glottis opens/closes
+        self.Amp=amp #amplitude of gloattl signal
+        self.Period0=per0 #[s] okres pulsu
+        self.Open_time=O_tim #part of pulse period when glottis is open
+        self.Transition_time=T_tim #part of pulse period when glottis opens/closes
         self.tp=0.
         
         self.ros_out=0
@@ -23,8 +23,8 @@ class source_sig:
     def ratio_noise_sig(self,rat,t,fs):
         self.Ros_src(t,fs)
         self.noise()
-        #print("ros",self.ros_out)
-        #print("noi",self.noise_out)
+        # print("ros",self.ros_out)
+        # print("noi",self.noise_out)
         self.comb_out=self.ros_out+self.noise_out*((rat))
         return self.comb_out            
 

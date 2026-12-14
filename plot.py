@@ -6,7 +6,6 @@ import librosa as li
 import ros
 from scipy.io.wavfile import write
 
-
 def plot_sig_and_mel(sig,src,fs):
 
     amp=li.feature.melspectrogram(y=sig, sr=fs, n_fft=1024, hop_length=256)

@@ -6,19 +6,10 @@ import ros
 from scipy.io.wavfile import write
 import ctypes
 
-
-
 #to do
 # approximate bandwidths, and amps
     # how to determine higer formants
 # noise/aspiration/ros ratio
-
-
-
-
-
-
-
 
 class letter: 
     def __init__(self, F1, F2, F3 , width, time,type,mdur,ndur,noi_r):
@@ -31,24 +22,9 @@ class letter:
         self.width = width
         self.time = time
 
-
-
         self.noise_ratio=noi_r
         self.min_dur=mdur
         self.norm_dur=ndur
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 phoneme_lut: dict[str, letter] = {
     # =========================================================================
@@ -110,21 +86,6 @@ phoneme_lut: dict[str, letter] = {
     "j":   letter(F1=270, F2=2250, F3=2950, width=75,  time=81.0,  type="normal", mdur=47.0, ndur=81.0,  noi_r=0.04),
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 '''
 letters = {
     'a': letter(620, 1315, 50, 1, 0), 
@@ -132,16 +93,3 @@ letters = {
     'e': letter(500, 1800, 50, 2, 0)       
            }
 '''
-
-
-
-
-
-
-
-
-
-
-
-
-
