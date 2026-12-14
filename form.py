@@ -18,18 +18,36 @@ Open_time = 0.3 #part of pulse period when glottis is open
 Transition_time = 0.01 #part of pulse period when glottis opens/closes
 fs = 48000
 
-def Klatt(f, w, src):
-    global fs
+def Klatt(f, w, src, fs):
     T = 1 / fs
     n = src.shape[0]
     y = np.zeros(n)
     gamma = -np.exp(-2 * np.pi * w * T)
     betta = 2 * np.exp(- np.pi * w * T) * np.cos(2 * np.pi * f * T)
     alfa = 1 - betta - gamma
+
     y[0] = alfa * src[0] 
     y[1] = alfa * src[1] + betta * y[0]
     for i in range(2, n):
         y[i] = alfa * src[i] + betta * y[i - 1] + gamma * y[i - 2]
+    return y 
+
+def antyKlatt(f, w, src, fs):
+    T = 1 / fs
+    n = src.shape[0]
+    y = np.zeros(n)
+    gamma = -np.exp(-2 * np.pi * w * T)
+    betta = 2 * np.exp(- np.pi * w * T) * np.cos(2 * np.pi * f * T)
+    alfa = 1 - betta - gamma
+    a = 1  / alfa
+    b = -betta / a
+    c = -gamma / a
+    n = src.shape[0]
+    y = np.zeros(n)
+    y[0] = a * src[0] 
+    y[1] = a * src[1] + b * src[0]
+    for i in range(2, n):
+        y[i] = a * src[i] + b * src[i - 1] + c * src[i - 2]
     return y 
 
 
@@ -63,10 +81,10 @@ def loop(let,time,fs):
 
     text = "aiu"
     
-    src=np.zeros(time*fs)
-    sectoins_sec=[1,1,1]
+    src = np.zeros(time*fs)
+    sectoins_sec = [1,1,1]
     
-    c=1
+    c = 1
 
     # for i in range(time*fs):
             
@@ -76,12 +94,12 @@ def loop(let,time,fs):
 if np.max(np.abs(src)) > 0:
     sig=src/np.max(np.abs(src))
 
-#out0 = Klatt(l.letters[letter].F1, l.letters[letter].width, src)
-#out1 = Klatt(l.letters[letter].F2, l.letters[letter].width, src)
-out2 = Klatt(2500,110, src)
-out3 = Klatt(3500,6000, src)
+# out0 = Klatt(l.letters[letter].F1, l.letters[letter].width, src, fs)
+# out1 = Klatt(l.letters[letter].F2, l.letters[letter].width, src, fs)
+out2 = Klatt(2500,110, src, fs)
+out3 = Klatt(3500,6000, src, fs)
 
-#out=out0+out1+out2+out3
+# out=out0+out1+out2+out3
 
 rat=1/(2*fs)
 
@@ -90,7 +108,7 @@ ross.get_noise_range(fs)
 ouut=np.zeros(2*fs)
 ouutt=np.zeros(2*fs)
 ouuttt=np.zeros(2*fs)
-for i in range(2):
+for i in range(2*fs):
     ouutt[i]=ross.noise()
     ouuttt[i]=ross.Ros_src(i,fs)
 
@@ -107,7 +125,7 @@ def test():
 
     for i in phoneme_lut:
         
-        lit= phoneme_lut.get(i)
+        lit = phoneme_lut.get(i)
         print(lit)
         #time in sec
         time_in_sec=lit.norm_dur*10**-3
@@ -139,9 +157,6 @@ test()
 print("min",ross.noise_range)
 print("max",np.max(src))
 print("min",np.min(src))
-
-
-
 
 plo.plot_sig_and_mel(ouut,ouuttt,fs)
 #plot_sig_and_mel(sig,src,fs)
