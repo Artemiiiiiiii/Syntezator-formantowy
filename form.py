@@ -12,8 +12,9 @@ import plot as plo
 from letters import phoneme_lut
 
 
+letter="wiityuusss"
 Amp = 8 #amplitude of gloattl signal
-Period0 = 1 / 100 #[s] okres pulsu
+Period0 = 1 / 150 #[s] okres pulsu
 Open_time = 0.05 #part of pulse period when glottis is open
 Transition_time = 0.8 #part of pulse period when glottis opens/closes
 fs = 48000
@@ -79,7 +80,6 @@ src = do_src(sim_tim, fs)
 out = np.zeros(src.shape[0])
 
 
-letter="e"
 
 
 def loop(let,time,fs):
@@ -135,18 +135,20 @@ for i in range(2*fs):
 #plot_sig_and_mel(sig,src,fs)
 #w.write_wav(out,fs,letter)
 
-letter="lazzi  monka  lavi"
+
 
 def test():
     global ross
     F4=3500
     F5=4000
     F6 = 4600
-    Fnz = 240
-    
+    Fnz = 450
+    Fnp=270
+
     fs = 44100
     chunks = []
-    Time = 0 
+    sr_chunks = []
+    Time = 0
     ross.get_noise_range(fs)
     #f0p.get_f0(sim_tim,[0.1],[0.1],[0.2],[0.2],f0)
 
@@ -181,9 +183,9 @@ def test():
             ross.An=lit.noise_ratio
             srcc[j]=ross.ratio_noise_sig(fs)
 
-        # if lit.type == "nastal":
-        #     srcc = antyKlatt(Fnz, 100, srcc, fs)
-        #     srcc = antyKlatt(Fnz, 100, srcc, fs)
+        if lit.type == "nasal":
+            srcc = Klatt(Fnp, 500, srcc, fs)
+            srcc = antyKlatt(Fnz, 100, srcc, fs)
 
         # if lit.type == "normal":
         #     src = Klatt(lit.F1, lit.B1, srcc, fs)
@@ -218,12 +220,16 @@ def test():
         
         #out = out0 + out1 + out2 + out3 + out4 +out5
         np.clip(out, 0, 1)
+        np.clip(srcc, 0, 1)
         chunks.append(out)
+        sr_chunks.append(srcc)
+
     finale_out = np.concatenate(chunks)
-   
+    sr_out = np.concatenate(sr_chunks)
+
     finale_out=butter(finale_out,fs,fs/2-400,"lowpass")
     
-    plo.plot_sig_and_mel(finale_out,srcc,fs)
+    plo.plot_sig_and_mel(finale_out,sr_out,fs)
     w.write_wav(finale_out,fs,letter)
     print(Time)
 
