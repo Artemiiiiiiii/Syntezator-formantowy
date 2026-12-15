@@ -11,6 +11,7 @@ import ctypes
     # how to determine higer formants
 # noise/aspiration/ros ratio
 
+# wartości do dalszej walidacji
 class letter: 
     def __init__(self, F1, F2, F3 , width, time,type,mdur,ndur,noi_r):
         self.type=type#important for rules:nastal,plsive,normal 

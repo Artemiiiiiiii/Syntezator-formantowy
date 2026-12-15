@@ -112,18 +112,23 @@ for i in range(2*fs):
 
 def test():
     global ross
-    F4=5000
-    F5=7000
-
+    F4=3500
+    F5=4000
+    F6=4500
+    Fnz = 240
+    
     fs = 44100
     chunks = []
     Time = 0 
-    for i in phoneme_lut:
+    
+    #f0p.get_f0(sim_tim,[0.1],[0.1],[0.2],[0.2],f0)
+
+    for i in "umjɛram":
         
         lit = phoneme_lut.get(i)
         # print(lit)
         #time in sec
-        time_in_sec = lit.norm_dur*10**-2
+        time_in_sec = 3 * lit.norm_dur*10**-3
         Time += time_in_sec
         #set noise/source ratio for source
         #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
@@ -136,12 +141,17 @@ def test():
         src = np.zeros(int(time_in_sec * fs))
         for j in range(int(time_in_sec * fs)):
             src[j]=ross.ratio_noise_sig(rat,i,fs)
+
+        if lit.type == "nastal":
+            src = antyKlatt(Fnz, 50, src, fs)
         out0 = Klatt(lit.F1, lit.width, src, fs)
         out1 = Klatt(lit.F2, lit.width, src, fs)
         out2 = Klatt(lit.F3, lit.width, src, fs)
         out3 = Klatt(F4, lit.width, src, fs)
         out4 = Klatt(F5, lit.width, src, fs)
-        out = out0 + out1 + out2 + out3 + out4
+        out5 = Klatt(F5, lit.width, src, fs)
+
+        out = out0 + out1 + out2 + out3 + out4 +out5
         chunks.append(out)
     finale_out = np.concatenate(chunks)
     w.write_wav(finale_out, fs, "wszystko")
@@ -156,9 +166,9 @@ test()
 # print("max",np.max(src))
 # print("min",np.min(src))
 
-plo.plot_sig_and_mel(ouut,ouuttt,fs)
+# plo.plot_sig_and_mel(ouut,ouuttt,fs)
 #plot_sig_and_mel(sig,src,fs)
-w.write_wav(out,fs,letter)
+# w.write_wav(out,fs,letter)
 
 
 
