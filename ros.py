@@ -40,7 +40,7 @@ class source_sig:
         #print("ros",self.ros_out)
         #print("noi",self.noise_out)
         self.comb_out=self.ros_out+self.noise_out#*((rat))
-        return self.comb_out            
+        return self.comb_out*self.Amp         
 
 
     # get max and min or ros source for range of noise(proabobbly could be done analaticly)

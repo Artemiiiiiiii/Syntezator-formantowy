@@ -12,7 +12,7 @@ import plot as plo
 from letters import phoneme_lut
 
 
-Amp = 0.5 #amplitude of gloattl signal
+Amp = 0.8 #amplitude of gloattl signal
 Period0 = 1 / 100 #[s] okres pulsu
 Open_time = 0.05 #part of pulse period when glottis is open
 Transition_time = 0.8 #part of pulse period when glottis opens/closes
@@ -121,7 +121,7 @@ for i in range(2*fs):
     #print(ross.An)
 
 
-letter="monka"
+letter="umieram niefajnie"
 
 def test():
     global ross
@@ -139,33 +139,47 @@ def test():
         
         lit = phoneme_lut.get(i)
 
-        
+        if i == " " or i == ".":
+            out = np.zeros(int(0.3 * fs))
+            chunks.append(out)
+            continue
 
 
         # print(lit)
         #time in sec
-        time_in_sec = 3 * lit.norm_dur*10**-3
+        time_in_sec = 3 * lit.min_dur*10**-3
         Time += time_in_sec
         #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
         if lit.type == "plsive":
             ross.Amp = 0.7
         else:
-            ross.Amp = 0.5
+            ross.Amp = 0.8
         
-        rat = lit.noise_ratio  
         srcc = np.zeros(int(time_in_sec * fs))
+        ross.An=lit.noise_ratio  
         for j in range(int(time_in_sec * fs)):
-            srcc[j]=ross.Ros_src(i,fs)
-            #src[j]=ross.ratio_noise_sig(rat,i,fs)
+            #srcc[j]=ross.Ros_src(i,fs)
+            srcc[j]=ross.ratio_noise_sig(i,fs)
 
         if lit.type == "nastal":
             srcc = antyKlatt(Fnz, 100, srcc, fs)
             srcc = antyKlatt(Fnz, 100, srcc, fs)
-        src = Klatt(lit.F1, lit.B1, srcc, fs)
-        src += Klatt(lit.F2, lit.B2, src, fs)
-        src += Klatt(lit.F3, lit.B3, src, fs)
-        src += Klatt(F4, 300, src, fs)
-        src += Klatt(F5, 250, src, fs)
+
+        if lit.type == "normal":
+            src = Klatt(lit.F1, lit.B1, srcc, fs)
+            src += Klatt(lit.F2, lit.B2, src, fs)
+            src += Klatt(lit.F3, lit.B3, src, fs)
+            src += Klatt(F4, 300, src, fs)
+            src += Klatt(F5, 250, src, fs)
+        
+        if lit.type == "fric":
+            src = Klatt(lit.F1, lit.B1, srcc, fs)
+            src += Klatt(lit.F2, lit.B2, src, fs)
+            src += Klatt(lit.F3, lit.B3, src, fs)
+            src += Klatt(F4, 300, src, fs)
+            src += Klatt(F5, 250, src, fs)
+        
+        
         out=src
 #        out = out0 + out1 + out2 + out3 + out4 +out5
         np.clip(out, 0, 1)
