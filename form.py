@@ -54,6 +54,12 @@ def antyKlatt(f, w, src, fs):
         y[i] = a * src[i] + b * src[i - 1] + c * src[i - 2]
     return y 
 
+def db2lin(decybels):
+    MAX_DB_VALUE = 88
+    if decybels is None:
+        return 1
+    return 10**((decybels - MAX_DB_VALUE) / 20)
+
 sim_tim=3
 
 f0=100
@@ -64,7 +70,7 @@ def do_src(sim_tim,fs):
     T0=f0**-1
     src=np.zeros(sim_tim*fs)
     for i in range(0,sim_tim*fs):
-        src[i] = ros_class.Ros_src(T0,fs)
+        src[i] = ros_class.Ros_src(fs)
     return src
 
 
@@ -75,6 +81,19 @@ out = np.zeros(src.shape[0])
 
 letter="e"
 
+
+def loop(let,time,fs):
+
+    text = "aiu"
+    
+    src = np.zeros(time*fs)
+    sectoins_sec = [1,1,1]
+    
+    c = 1
+
+    # for i in range(time*fs):
+            
+        # klatt(src[])
 
 
 if np.max(np.abs(src)) > 0:
@@ -101,7 +120,7 @@ ross.An=0
 for i in range(2*fs):
     ouutt[i]=ross.noise_filtered()
 
-    ouuttt[i]=ross.Ros_src(i,fs)
+    ouuttt[i]=ross.Ros_src(fs)
 
     ouut[i]=ross.ratio_noise_sig(i,fs)
 
@@ -122,6 +141,7 @@ def test():
     global ross
     F4=3500
     F5=4000
+    F6 = 4600
     Fnz = 240
     
     fs = 44100
@@ -131,25 +151,28 @@ def test():
     #f0p.get_f0(sim_tim,[0.1],[0.1],[0.2],[0.2],f0)
 
     for i in letter:
-        
-        lit = phoneme_lut.get(i)
 
         if i == " " or i == ".":
             out = np.zeros(int(0.3 * fs))
             chunks.append(out)
             continue
 
+        lit = phoneme_lut.get(i)
+
+        
+
 
         # print(lit)
         #time in sec
-        time_in_sec = 3 * lit.min_dur*10**-3
+        time_in_sec = 3 * lit.norm_dur*10**-3
         Time += time_in_sec
         #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
         if lit.type == "plsive":
             ross.Amp = 0.7
         else:
-            ross.Amp = 0.8
+            ross.Amp = 0.5
         
+        rat = lit.noise_ratio  
         srcc = np.zeros(int(time_in_sec * fs))
         #ross.An=lit.noise_ratio
         rat=lit.noise_ratio
@@ -161,15 +184,14 @@ def test():
             srcc = antyKlatt(Fnz, 100, srcc, fs)
             srcc = antyKlatt(Fnz, 100, srcc, fs)
 
-        if lit.type == "normal" or "nastal":
+        if lit.type == "normal":
             src = Klatt(lit.F1, lit.B1, srcc, fs)
             src += Klatt(lit.F2, lit.B2, src, fs)
             src += Klatt(lit.F3, lit.B3, src, fs)
             src += Klatt(F4, 300, src, fs)
             src += Klatt(F5, 250, src, fs)
         
-        elif lit.type == "fric":
-            #here parrarel
+        if lit.type == "fric":
             src = Klatt(lit.F1, lit.B1, srcc, fs)
             src += Klatt(lit.F2, lit.B2, src, fs)
             src += Klatt(lit.F3, lit.B3, src, fs)
