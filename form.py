@@ -23,7 +23,7 @@ def Klatt(f, w, src, fs):
     n = src.shape[0]
     y = np.zeros(n)
     gamma = -np.exp(-2 * np.pi * w * T)
-    betta = 2 * np.exp(- np.pi * w * T) * np.cos(2 * np.pi * f * T)
+    betta = 2 * np.exp(-np.pi * w * T) * np.cos(2 * np.pi * f * T)
     alfa = 1 - betta - gamma
 
     y[0] = alfa * src[0] 
@@ -122,7 +122,6 @@ def test():
     global ross
     F4=3500
     F5=4000
-    F6=4500
     Fnz = 240
     
     fs = 44100
@@ -131,7 +130,7 @@ def test():
     
     #f0p.get_f0(sim_tim,[0.1],[0.1],[0.2],[0.2],f0)
 
-    for i in "umjɛram":
+    for i in "work":
         
         lit = phoneme_lut.get(i)
 
@@ -140,6 +139,7 @@ def test():
 
         # print(lit)
         #time in sec
+<<<<<<< HEAD
      #  time_in_sec = 3 * lit.norm_dur*10**-3
      #  Time += time_in_sec
      #  #set noise/source ratio for source
@@ -164,6 +164,32 @@ def test():
      #  out5 = Klatt(F5, lit.width, src, fs)
 
      #  out = out0 + out1 + out2 + out3 + out4 +out5
+=======
+        time_in_sec = 3 * lit.norm_dur*10**-3
+        Time += time_in_sec
+        #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
+        if lit.type == "plsive":
+            ross.Amp = 0.7
+        else:
+            ross.Amp = 0.5
+        
+        rat = lit.noise_ratio  
+        src = np.zeros(int(time_in_sec * fs))
+        for j in range(int(time_in_sec * fs)):
+            src[j]=ross.ratio_noise_sig(rat,i,fs)
+
+        if lit.type == "nastal":
+            src = antyKlatt(Fnz, 50, src, fs)
+        out0 = Klatt(lit.F1, lit.B1, src, fs)
+        out1 = Klatt(lit.F2, lit.B2, src, fs)
+        out2 = Klatt(lit.F3, lit.B3, src, fs)
+        out3 = Klatt(F4, lit.B1, src, fs)
+        out4 = Klatt(F5, lit.B2, src, fs)
+        out5 = Klatt(F5, lit.B3, src, fs)
+
+        out = out0 + out1 + out2 + out3 + out4 +out5
+        np.clip(out, 0, 1)
+>>>>>>> a84d965 (letter from Klat)
         chunks.append(out)
     finale_out = np.concatenate(chunks)
     w.write_wav(finale_out, fs, "wszystko")

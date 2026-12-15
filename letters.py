@@ -13,84 +13,62 @@ import ctypes
 
 # wartości do dalszej walidacji
 class letter: 
-    def __init__(self, F1, F2, F3 , width, time,type,mdur,ndur,noi_r):
+    def __init__(self, F1, F2, F3 , B1, B2, B3, time,type,mdur,ndur,noi_r):
         self.type=type#important for rules:nastal,plsive,normal 
         #if plosive amps should be louder
         #if nastal anti-resonator should be used
         self.F1 = F1
         self.F2 = F2
         self.F3 = F3
-        self.width = width
+        self.B1 = B1
+        self.B2 = B2
+        self.B3 = B3
         self.time = time
 
         self.noise_ratio=noi_r
         self.min_dur=mdur
         self.norm_dur=ndur
-
 phoneme_lut: dict[str, letter] = {
-    # =========================================================================
-    # SAMOGŁOSKI (POLSKIE I OGÓLNE IPA)
-    # =========================================================================
-    # IPA    F1    F2    F3    width  time   type      mdur  ndur  noi_r
-    "a":   letter(F1=730, F2=1250, F3=2450, width=70,  time=127.0, type="normal", mdur=79.0, ndur=127.0, noi_r=0.02),
-    "ɛ":   letter(F1=560, F2=1800, F3=2500, width=70,  time=111.0, type="normal", mdur=63.0, ndur=111.0, noi_r=0.02),
-    "e":   letter(F1=450, F2=2000, F3=2600, width=70,  time=111.0, type="normal", mdur=63.0, ndur=111.0, noi_r=0.02),
-    "i":   letter(F1=275, F2=2270, F3=3000, width=65,  time=93.0,  type="normal", mdur=55.0, ndur=93.0,  noi_r=0.02),
-    "ɨ":   letter(F1=360, F2=1750, F3=2550, width=70,  time=88.0,  type="normal", mdur=45.0, ndur=88.0,  noi_r=0.02),
-    "ɔ":   letter(F1=565, F2=900,  F3=2420, width=75,  time=103.0, type="normal", mdur=68.0, ndur=103.0, noi_r=0.02),
-    "o":   letter(F1=440, F2=840,  F3=2410, width=75,  time=103.0, type="normal", mdur=68.0, ndur=103.0, noi_r=0.02),
-    "u":   letter(F1=305, F2=780,  F3=2300, width=70,  time=99.0,  type="normal", mdur=57.0, ndur=99.0,  noi_r=0.02),
-    "ə":   letter(F1=500, F2=1500, F3=2500, width=75,  time=140.0, type="normal", mdur=50.0, ndur=140.0, noi_r=0.03),
 
-    # =========================================================================
-    # SPÓŁGŁOSKI NOSOWE ("nastal" -> antyrezonator nosowy)
-    # =========================================================================
-    # IPA    F1    F2    F3    width  time   type      mdur  ndur  noi_r
-    "m":   letter(F1=250, F2=1000, F3=2200, width=90,  time=86.0,  type="nastal", mdur=52.0, ndur=86.0,  noi_r=0.05),
-    "n":   letter(F1=250, F2=1500, F3=2400, width=90,  time=91.0,  type="nastal", mdur=50.0, ndur=91.0,  noi_r=0.05),
-    "ɲ":   letter(F1=250, F2=2500, F3=2600, width=85,  time=76.0,  type="nastal", mdur=43.0, ndur=76.0,  noi_r=0.05),
-    "ŋ":   letter(F1=260, F2=2300, F3=2300, width=90,  time=72.0,  type="nastal", mdur=47.0, ndur=72.0,  noi_r=0.05),
+    "w":   letter(F1=290, F2=610,  F3=2150, B1=50,  B2=80,  B3=60,  time=75.0, type="normal",  mdur=42.0, ndur=75.0,  noi_r=0.04),
+    "j":   letter(F1=260, F2=2070, F3=3020, B1=40,  B2=250, B3=500, time=70.0, type="normal",  mdur=40.0, ndur=70.0,  noi_r=0.04),  # w tabeli [y]
+    "r":   letter(F1=310, F2=1060, F3=1380, B1=70,  B2=100, B3=120, time=55.0, type="normal",  mdur=28.0, ndur=55.0,  noi_r=0.12),
+    "l":   letter(F1=310, F2=1050, F3=2880, B1=50,  B2=100, B3=280, time=75.0, type="normal",  mdur=40.0, ndur=75.0,  noi_r=0.04),
 
-    # =========================================================================
-    # SPÓŁGŁOSKI ZWARTE I ZWARTO-SZCZELINOWE ("plsive" -> wyższa ampl. wybuchu)
-    # =========================================================================
-    # IPA    F1    F2    F3    width  time   type      mdur  ndur  noi_r
-    "p":   letter(F1=260, F2=1000, F3=2200, width=110, time=93.0,  type="plsive", mdur=52.0, ndur=93.0,  noi_r=0.75),
-    "b":   letter(F1=250, F2=1000, F3=2200, width=100, time=88.0,  type="plsive", mdur=61.0, ndur=88.0,  noi_r=0.45),
-    "t":   letter(F1=300, F2=1600, F3=2500, width=110, time=98.0,  type="plsive", mdur=46.0, ndur=98.0,  noi_r=0.80),
-    "d":   letter(F1=270, F2=1500, F3=2400, width=100, time=83.0,  type="plsive", mdur=54.0, ndur=83.0,  noi_r=0.45),
-    "k":   letter(F1=320, F2=2300, F3=2500, width=115, time=94.0,  type="plsive", mdur=49.0, ndur=94.0,  noi_r=0.85),
-    "g":   letter(F1=280, F2=2300, F3=2400, width=105, time=83.0,  type="plsive", mdur=55.0, ndur=83.0,  noi_r=0.45),
-    "t͡s": letter(F1=320, F2=1800, F3=2600, width=110, time=128.0, type="plsive", mdur=87.0, ndur=128.0, noi_r=0.80),
-    "d͡z": letter(F1=290, F2=1800, F3=2600, width=105, time=100.0, type="plsive", mdur=65.0, ndur=100.0, noi_r=0.55),
-    "t͡ʂ": letter(F1=350, F2=2100, F3=2500, width=115, time=124.0, type="plsive", mdur=84.0, ndur=124.0, noi_r=0.85),
-    "d͡ʐ": letter(F1=310, F2=2100, F3=2500, width=110, time=103.0, type="plsive", mdur=67.0, ndur=103.0, noi_r=0.60),
-    "t͡ɕ": letter(F1=300, F2=2700, F3=3000, width=110, time=125.0, type="plsive", mdur=83.0, ndur=125.0, noi_r=0.80),
-    "d͡ʑ": letter(F1=280, F2=2700, F3=3000, width=105, time=98.0,  type="plsive", mdur=71.0, ndur=98.0,  noi_r=0.55),
+    "f":   letter(F1=340, F2=1100, F3=2080, B1=200, B2=120, B3=150, time=115.0, type="normal", mdur=55.0, ndur=115.0, noi_r=0.90),
+    "v":   letter(F1=220, F2=1100, F3=2080, B1=60,  B2=90,  B3=120, time=85.0,  type="normal", mdur=45.0, ndur=85.0,  noi_r=0.50),
+    "θ":   letter(F1=320, F2=1290, F3=2540, B1=200, B2=90,  B3=200, time=115.0, type="normal", mdur=55.0, ndur=115.0, noi_r=0.88),
+    "ð":   letter(F1=270, F2=1290, F3=2540, B1=60,  B2=80,  B3=170, time=85.0,  type="normal", mdur=45.0, ndur=85.0,  noi_r=0.48),
+    "s":   letter(F1=320, F2=1390, F3=2530, B1=200, B2=80,  B3=200, time=125.0, type="normal", mdur=65.0, ndur=125.0, noi_r=0.92),
+    "z":   letter(F1=240, F2=1390, F3=2530, B1=70,  B2=60,  B3=180, time=95.0,  type="normal", mdur=50.0, ndur=95.0,  noi_r=0.55),
+    "ʃ":   letter(F1=300, F2=1840, F3=2750, B1=200, B2=100, B3=300, time=140.0, type="normal", mdur=75.0, ndur=140.0, noi_r=0.92),  # w tabeli [š]
 
-    # =========================================================================
-    # SPÓŁGŁOSKI SZCZELINOWE I PÓŁOTWARTE / PŁYNNE ("normal")
-    # =========================================================================
-    # IPA    F1    F2    F3    width  time   type      mdur  ndur  noi_r
-    "f":   letter(F1=300, F2=1000, F3=2300, width=120, time=122.0, type="normal", mdur=58.0, ndur=122.0, noi_r=0.90),
-    "v":   letter(F1=280, F2=1000, F3=2200, width=105, time=82.0,  type="normal", mdur=50.0, ndur=82.0,  noi_r=0.50),
-    "s":   letter(F1=350, F2=1700, F3=2600, width=110, time=132.0, type="normal", mdur=86.0, ndur=132.0, noi_r=0.92),
-    "z":   letter(F1=300, F2=1700, F3=2600, width=100, time=107.0, type="normal", mdur=73.0, ndur=107.0, noi_r=0.55),
-    "ʂ":   letter(F1=380, F2=1800, F3=2400, width=115, time=152.0, type="normal", mdur=93.0, ndur=152.0, noi_r=0.92),
-    "ʐ":   letter(F1=320, F2=1800, F3=2400, width=105, time=106.0, type="normal", mdur=75.0, ndur=106.0, noi_r=0.60),
-    "ɕ":   letter(F1=300, F2=2700, F3=2900, width=110, time=130.0, type="normal", mdur=85.0, ndur=130.0, noi_r=0.88),
-    "ʑ":   letter(F1=280, F2=2300, F3=2700, width=100, time=115.0, type="normal", mdur=82.0, ndur=115.0, noi_r=0.55),
-    "x":   letter(F1=400, F2=2300, F3=2400, width=120, time=100.0, type="normal", mdur=55.0, ndur=100.0, noi_r=0.90),
-    "r":   letter(F1=420, F2=1700, F3=2400, width=85,  time=73.0,  type="normal", mdur=43.0, ndur=73.0,  noi_r=0.15),
-    "l":   letter(F1=360, F2=1500, F3=2600, width=80,  time=72.0,  type="normal", mdur=41.0, ndur=72.0,  noi_r=0.05),
-    "w":   letter(F1=310, F2=750,  F3=2300, width=80,  time=79.0,  type="normal", mdur=46.0, ndur=79.0,  noi_r=0.05),
-    "j":   letter(F1=270, F2=2250, F3=2950, width=75,  time=81.0,  type="normal", mdur=47.0, ndur=81.0,  noi_r=0.04),
+    "t͡ʃ": letter(F1=350, F2=1800, F3=2820, B1=200, B2=90,  B3=300, time=125.0, type="plosive", mdur=70.0, ndur=125.0, noi_r=0.85),  # w tabeli [č]
+    "d͡ʒ": letter(F1=260, F2=1800, F3=2820, B1=60,  B2=80,  B3=270, time=100.0, type="plosive", mdur=55.0, ndur=100.0, noi_r=0.58),  # w tabeli [ǰ]
+
+    "p":   letter(F1=400, F2=1100, F3=2150, B1=300, B2=150, B3=220, time=75.0, type="plosive", mdur=35.0, ndur=75.0,  noi_r=0.75),
+    "b":   letter(F1=200, F2=1100, F3=2150, B1=60,  B2=110, B3=130, time=65.0, type="plosive", mdur=30.0, ndur=65.0,  noi_r=0.42),
+    "t":   letter(F1=400, F2=1600, F3=2600, B1=300, B2=120, B3=250, time=75.0, type="plosive", mdur=35.0, ndur=75.0,  noi_r=0.80),
+    "d":   letter(F1=200, F2=1600, F3=2600, B1=60,  B2=100, B3=170, time=65.0, type="plosive", mdur=30.0, ndur=65.0,  noi_r=0.42),
+    "k":   letter(F1=300, F2=1990, F3=2850, B1=250, B2=160, B3=330, time=80.0, type="plosive", mdur=38.0, ndur=80.0,  noi_r=0.85),
+    "g":   letter(F1=200, F2=1990, F3=2850, B1=60,  B2=150, B3=280, time=65.0, type="plosive", mdur=30.0, ndur=65.0,  noi_r=0.42),
+
+    "m":   letter(F1=480, F2=1270, F3=2130, B1=40,  B2=200, B3=200, time=85.0, type="nasal",   mdur=45.0, ndur=85.0,  noi_r=0.05),
+    "n":   letter(F1=480, F2=1340, F3=2470, B1=40,  B2=300, B3=300, time=85.0, type="nasal",   mdur=45.0, ndur=85.0,  noi_r=0.05),
+
+    "i":  letter(F1=310, F2=2020, F3=2960, B1=45,  B2=200, B3=400, time=115.0, type="normal", mdur=60.0, ndur=115.0, noi_r=0.02),  
+    "ɪ":  letter(F1=400, F2=1800, F3=2570, B1=50,  B2=100, B3=140, time=115.0, type="normal", mdur=60.0, ndur=115.0, noi_r=0.02),  
+    "e":  letter(F1=480, F2=1720, F3=2520, B1=70,  B2=100, B3=200, time=120.0, type="normal", mdur=65.0, ndur=120.0, noi_r=0.02),  
+    "ɛ":  letter(F1=530, F2=1680, F3=2500, B1=60,  B2=90,  B3=200, time=120.0, type="normal", mdur=65.0, ndur=120.0, noi_r=0.02),  
+    "æ":  letter(F1=620, F2=1660, F3=2430, B1=70,  B2=150, B3=320, time=125.0, type="normal", mdur=70.0, ndur=125.0, noi_r=0.02),  
+    "ɑ":   letter(F1=700, F2=1220, F3=2600, B1=130, B2=70,  B3=160, time=125.0, type="normal", mdur=75.0, ndur=125.0, noi_r=0.02),
+    "ɔ":  letter(F1=600, F2=990,  F3=2570, B1=90,  B2=100, B3=80,  time=115.0, type="normal", mdur=65.0, ndur=115.0, noi_r=0.02),  
+    "ʌ":   letter(F1=620, F2=1220, F3=2550, B1=80,  B2=50,  B3=140, time=110.0, type="normal", mdur=60.0, ndur=110.0, noi_r=0.02),
+    "o":  letter(F1=540, F2=1100, F3=2300, B1=80,  B2=70,  B3=70,  time=120.0, type="normal", mdur=65.0, ndur=120.0, noi_r=0.02),  
+    "ʊ":  letter(F1=450, F2=1100, F3=2350, B1=80,  B2=100, B3=80,  time=110.0, type="normal", mdur=60.0, ndur=110.0, noi_r=0.02),  
+    "u":  letter(F1=350, F2=1250, F3=2200, B1=65,  B2=110, B3=140, time=115.0, type="normal", mdur=60.0, ndur=115.0, noi_r=0.02),  
+    "ɚ":   letter(F1=470, F2=1270, F3=1540, B1=100, B2=60,  B3=110, time=120.0, type="normal", mdur=65.0, ndur=120.0, noi_r=0.03),  
+    "a":  letter(F1=660, F2=1200, F3=2550, B1=100, B2=70,  B3=200, time=145.0, type="normal", mdur=85.0, ndur=145.0, noi_r=0.02),  
+    "a":  letter(F1=640, F2=1230, F3=2550, B1=80,  B2=70,  B3=140, time=145.0, type="normal", mdur=85.0, ndur=145.0, noi_r=0.02),  
+    "o":  letter(F1=550, F2=960,  F3=2400, B1=80,  B2=50,  B3=130, time=140.0, type="normal", mdur=80.0, ndur=140.0, noi_r=0.02),  
 }
-
-'''
-letters = {
-    'a': letter(620, 1315, 50, 1, 0), 
-    'i': letter(270, 2250, 10, 3, 0),
-    'e': letter(500, 1800, 50, 2, 0)       
-           }
-'''
