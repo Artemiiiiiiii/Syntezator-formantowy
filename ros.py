@@ -31,14 +31,14 @@ class source_sig:
 
 
     #outputs mixed signal with noise in given ratio
-    def ratio_noise_sig(self,rat,t,fs):
+    def ratio_noise_sig(self,t,fs):
         self.Ros_src(t,fs)
         
-        
+        self.noise_filtered()
         #self.noise()
         #print("ros",self.ros_out)
         #print("noi",self.noise_out)
-        self.comb_out=self.ros_out+self.noise_out*((rat))
+        self.comb_out=self.ros_out+self.noise_out#*((rat))
         return self.comb_out            
 
 

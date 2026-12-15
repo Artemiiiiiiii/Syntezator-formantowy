@@ -103,12 +103,20 @@ ross.get_noise_range(fs)
 ouut=np.zeros(2*fs)
 ouutt=np.zeros(2*fs)
 ouuttt=np.zeros(2*fs)
+
+#call befor using noise
+ross.band_pass(3000,2000,fs)
+ross.An=0
 for i in range(2*fs):
-    ouutt[i]=ross.noise()
+    ouutt[i]=ross.noise_filtered()
+
     ouuttt[i]=ross.Ros_src(i,fs)
 
-    ouut[i]=ross.ratio_noise_sig(rat,i,fs)
-    rat+=1/(2*fs)
+    ouut[i]=ross.ratio_noise_sig(i,fs)
+    ross.An+=1/(2*fs)
+
+
+
 
 def test():
     global ross
@@ -164,15 +172,15 @@ def test():
         
         
 
-test()
+#test()
 
 # print("min",ross.noise_range)
 # print("max",np.max(src))
 # print("min",np.min(src))
 
-# plo.plot_sig_and_mel(ouut,ouuttt,fs)
+plo.plot_sig_and_mel(ouutt,ouuttt,fs)
 #plot_sig_and_mel(sig,src,fs)
-# w.write_wav(out,fs,letter)
+w.write_wav(out,fs,letter)
 
 
 
