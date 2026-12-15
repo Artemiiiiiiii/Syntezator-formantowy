@@ -39,7 +39,7 @@ phoneme_lut: dict[str, letter] = {
     "w":   letter(F1=290, F2=610,  F3=2150, B1=50,  B2=80,  B3=60,  time=75.0, type="normal",  mdur=42.0, ndur=75.0,  noi_r=0.04),
     "j":   letter(F1=260, F2=2070, F3=3020, B1=40,  B2=250, B3=500, time=70.0, type="normal",  mdur=40.0, ndur=70.0,  noi_r=0.04),  # w tabeli [y]
     "r":   letter(F1=310, F2=1060, F3=1380, B1=70,  B2=100, B3=120, time=55.0, type="normal",  mdur=28.0, ndur=55.0,  noi_r=0.12),
-    "l":   letter(F1=310, F2=1050, F3=2880, B1=50,  B2=100, B3=280, time=75.0, type="normal",  mdur=40.0, ndur=75.0,  noi_r=0.04),
+    "l":   letter(F1=310, F2=1050, F3=2880, B1=50,  B2=100, B3=280, time=75.0, type="normal",  mdur=40.0, ndur=75.0,  noi_r=0.01),
 
     "f":   letter(F1=340, F2=1100, F3=2080, B1=200, B2=120, B3=150, time=115.0, type="normal", mdur=55.0, ndur=115.0, noi_r=0.90, A2=0, A3=0,  A4=0,  A5=0,    A6=0,  AB=57),
     "v":   letter(F1=220, F2=1100, F3=2080, B1=60,  B2=90,  B3=120, time=85.0,  type="normal", mdur=45.0, ndur=85.0,  noi_r=0.50, A2=0, A3=0,  A4=0,  A5=0,    A6=0,  AB=57),
@@ -59,8 +59,8 @@ phoneme_lut: dict[str, letter] = {
     "k":   letter(F1=300, F2=1990, F3=2850, B1=250, B2=160, B3=330, time=80.0, type="plosive", mdur=38.0, ndur=80.0,  noi_r=0.85, A2=0, A3=53, A4=43, A5=45, A6=45, AB=0),
     "g":   letter(F1=200, F2=1990, F3=2850, B1=60,  B2=150, B3=280, time=65.0, type="plosive", mdur=30.0, ndur=65.0,  noi_r=0.22, A2=0, A3=53, A4=43, A5=45, A6=45, AB=0),
 
-    "m":   letter(F1=480, F2=1270, F3=2130, B1=40,  B2=200, B3=200, time=85.0, type="nasal",   mdur=45.0, ndur=85.0,  noi_r=0.05),
-    "n":   letter(F1=480, F2=1340, F3=2470, B1=40,  B2=300, B3=300, time=85.0, type="nasal",   mdur=45.0, ndur=85.0,  noi_r=0.05),
+    "m":   letter(F1=480, F2=1270, F3=2130, B1=40,  B2=200, B3=200, time=85.0, type="nasal",   mdur=45.0, ndur=85.0,  noi_r=0.02),
+    "n":   letter(F1=480, F2=1340, F3=2470, B1=40,  B2=300, B3=300, time=85.0, type="nasal",   mdur=45.0, ndur=85.0,  noi_r=0.02),
 
     "i":   letter(F1=310, F2=2020, F3=2960, B1=45,  B2=200, B3=400, time=115.0, type="normal", mdur=60.0, ndur=115.0, noi_r=0.02),
     "ɪ":   letter(F1=400, F2=1800, F3=2570, B1=50,  B2=100, B3=140, time=115.0, type="normal", mdur=60.0, ndur=115.0, noi_r=0.02),

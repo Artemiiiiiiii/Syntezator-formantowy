@@ -129,13 +129,13 @@ for i in range(2*fs):
     #print(ross.An)
 
 
-out=butter(out,fs,fs/2-400,"lowpass")
+#out=butter(out,fs,fs/2-400,"lowpass")
 
-plo.plot_sig_and_mel(ouutt,ouut,fs)
+#plo.plot_sig_and_mel(ouutt,ouut,fs)
 #plot_sig_and_mel(sig,src,fs)
-w.write_wav(out,fs,letter)
+#w.write_wav(out,fs,letter)
 
-letter="tata"
+letter="lazzi  monka  lavi"
 
 def test():
     global ross
@@ -178,7 +178,8 @@ def test():
         rat=lit.noise_ratio
         for j in range(int(time_in_sec * fs)):
             #srcc[j]=ross.Ros_src(j,fs)
-            srcc[j]=ross.ratio_noise_sig(rat,j,fs)
+            ross.An=lit.noise_ratio
+            srcc[j]=ross.ratio_noise_sig(fs)
 
         # if lit.type == "nastal":
         #     srcc = antyKlatt(Fnz, 100, srcc, fs)
@@ -215,7 +216,6 @@ def test():
             out7 = srcc * db2lin(lit.AB)
             out =  out1 + out2 + out3 + out4 + out5 + out6 + out7
         
-        out=src
         #out = out0 + out1 + out2 + out3 + out4 +out5
         np.clip(out, 0, 1)
         chunks.append(out)
@@ -238,9 +238,9 @@ test()
 
 out=butter(out,fs,fs/2-400,"lowpass")
 
-plo.plot_sig_and_mel(ouutt,ouut,fs)
+#plo.plot_sig_and_mel(ouutt,ouut,fs)
 #plot_sig_and_mel(sig,src,fs)
-w.write_wav(out,fs,letter)
+#w.write_wav(out,fs,letter)
 
 
 
