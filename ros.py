@@ -32,9 +32,8 @@ class source_sig:
 
 
     #outputs mixed signal with noise in given ratio
-<<<<<<< HEAD
-    def ratio_noise_sigr(self, t, fs):
-            self.Ros_src(t, fs)
+    def ratio_noise_sig(self, fs):
+            self.Ros_src(fs)
 
             self.noise_filtered()
             # self.noise()
@@ -43,17 +42,6 @@ class source_sig:
             self.comb_out = self.ros_out + self.noise_out# * ((rat))
 
             return self.comb_out# * self.Amp
-=======
-    def ratio_noise_sig(self,t,fs):
-        self.Ros_src(fs)
-        
-        self.noise_filtered()
-        #self.noise()
-        #print("ros",self.ros_out)
-        #print("noi",self.noise_out)
-        self.comb_out=self.ros_out+self.noise_out#*((rat))
-        return self.comb_out            
->>>>>>> 9fd24a5 (dodane A2-A6)
 
 
             # get max and min or ros source for range of noise(proabobbly could be done analaticly)
@@ -91,7 +79,7 @@ class source_sig:
 
 
 
-
+ 
 
 
 

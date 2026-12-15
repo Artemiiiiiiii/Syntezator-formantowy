@@ -122,7 +122,7 @@ for i in range(2*fs):
 
     ouuttt[i]=ross.Ros_src(fs)
 
-    ouut[i]=ross.ratio_noise_sig(i,fs)
+    ouut[i]=ross.ratio_noise_sig(fs)
 
     ross.An+=1/(2*fs)
     #rat+=1/(2*fs)
@@ -180,27 +180,43 @@ def test():
             #srcc[j]=ross.Ros_src(j,fs)
             srcc[j]=ross.ratio_noise_sig(rat,j,fs)
 
-        if lit.type == "nastal":
-            srcc = antyKlatt(Fnz, 100, srcc, fs)
-            srcc = antyKlatt(Fnz, 100, srcc, fs)
+        # if lit.type == "nastal":
+        #     srcc = antyKlatt(Fnz, 100, srcc, fs)
+        #     srcc = antyKlatt(Fnz, 100, srcc, fs)
 
-        if lit.type == "normal":
+        # if lit.type == "normal":
+        #     src = Klatt(lit.F1, lit.B1, srcc, fs)
+        #     src += Klatt(lit.F2, lit.B2, src, fs)
+        #     src += Klatt(lit.F3, lit.B3, src, fs)
+        #     src += Klatt(F4, 300, src, fs)
+        #     src += Klatt(F5, 250, src, fs)
+        
+        # if lit.type == "fric":
+        #     src = Klatt(lit.F1, lit.B1, srcc, fs)
+        #     src += Klatt(lit.F2, lit.B2, src, fs)
+        #     src += Klatt(lit.F3, lit.B3, src, fs)
+        #     src += Klatt(F4, 300, src, fs)
+        #     src += Klatt(F5, 250, src, fs)
+        
+        if lit.A2 is None:
             src = Klatt(lit.F1, lit.B1, srcc, fs)
             src += Klatt(lit.F2, lit.B2, src, fs)
             src += Klatt(lit.F3, lit.B3, src, fs)
             src += Klatt(F4, 300, src, fs)
             src += Klatt(F5, 250, src, fs)
-        
-        if lit.type == "fric":
-            src = Klatt(lit.F1, lit.B1, srcc, fs)
-            src += Klatt(lit.F2, lit.B2, src, fs)
-            src += Klatt(lit.F3, lit.B3, src, fs)
-            src += Klatt(F4, 300, src, fs)
-            src += Klatt(F5, 250, src, fs)
-        
+            out=src
+        else:
+            out1 = Klatt(lit.F1, lit.B1, srcc, fs)
+            out2 = Klatt(lit.F2, lit.B2, srcc * db2lin(lit.A2), fs)
+            out3 = Klatt(lit.F3, lit.B3, srcc * db2lin(lit.A3), fs)
+            out4 = Klatt(F4, 300, srcc * db2lin(lit.A4), fs)
+            out5 = Klatt(F5, 250, srcc * db2lin(lit.A5), fs)
+            out6 = Klatt(F6, 250, srcc * db2lin(lit.A6), fs)
+            out7 = srcc * db2lin(lit.AB)
+            out =  out1 + out2 + out3 + out4 + out5 + out6 + out7
         
         out=src
-#        out = out0 + out1 + out2 + out3 + out4 +out5
+        #out = out0 + out1 + out2 + out3 + out4 +out5
         np.clip(out, 0, 1)
         chunks.append(out)
     finale_out = np.concatenate(chunks)
@@ -214,7 +230,7 @@ def test():
         
         
 
-#test()
+test()
 
 # print("min",ross.noise_range)
 # print("max",np.max(src))
