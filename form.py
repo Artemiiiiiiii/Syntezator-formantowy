@@ -12,7 +12,7 @@ import plot as plo
 from letters import phoneme_lut
 
 
-Amp = 0.8 #amplitude of gloattl signal
+Amp = 8 #amplitude of gloattl signal
 Period0 = 1 / 100 #[s] okres pulsu
 Open_time = 0.05 #part of pulse period when glottis is open
 Transition_time = 0.8 #part of pulse period when glottis opens/closes
@@ -76,19 +76,6 @@ out = np.zeros(src.shape[0])
 letter="e"
 
 
-def loop(let,time,fs):
-
-    text = "aiu"
-    
-    src = np.zeros(time*fs)
-    sectoins_sec = [1,1,1]
-    
-    c = 1
-
-    # for i in range(time*fs):
-            
-        # klatt(src[])
-
 
 if np.max(np.abs(src)) > 0:
     sig=src/np.max(np.abs(src))
@@ -109,7 +96,7 @@ ouutt=np.zeros(2*fs)
 ouuttt=np.zeros(2*fs)
 
 #call befor using noise
-ross.band_pass(1000,2000,fs)
+ross.band_pass(1000,5000,fs)
 ross.An=0
 for i in range(2*fs):
     ouutt[i]=ross.noise_filtered()
@@ -117,11 +104,19 @@ for i in range(2*fs):
     ouuttt[i]=ross.Ros_src(i,fs)
 
     ouut[i]=ross.ratio_noise_sig(i,fs)
+
     ross.An+=1/(2*fs)
+    #rat+=1/(2*fs)
     #print(ross.An)
 
 
-letter="umieram niefajnie"
+out=butter(out,fs,fs/2-400,"lowpass")
+
+plo.plot_sig_and_mel(ouutt,ouut,fs)
+#plot_sig_and_mel(sig,src,fs)
+w.write_wav(out,fs,letter)
+
+letter="tata"
 
 def test():
     global ross
@@ -132,7 +127,7 @@ def test():
     fs = 44100
     chunks = []
     Time = 0 
-    
+    ross.get_noise_range(fs)
     #f0p.get_f0(sim_tim,[0.1],[0.1],[0.2],[0.2],f0)
 
     for i in letter:
@@ -156,23 +151,25 @@ def test():
             ross.Amp = 0.8
         
         srcc = np.zeros(int(time_in_sec * fs))
-        ross.An=lit.noise_ratio  
+        #ross.An=lit.noise_ratio
+        rat=lit.noise_ratio
         for j in range(int(time_in_sec * fs)):
-            #srcc[j]=ross.Ros_src(i,fs)
-            srcc[j]=ross.ratio_noise_sig(i,fs)
+            #srcc[j]=ross.Ros_src(j,fs)
+            srcc[j]=ross.ratio_noise_sig(rat,j,fs)
 
         if lit.type == "nastal":
             srcc = antyKlatt(Fnz, 100, srcc, fs)
             srcc = antyKlatt(Fnz, 100, srcc, fs)
 
-        if lit.type == "normal":
+        if lit.type == "normal" or "nastal":
             src = Klatt(lit.F1, lit.B1, srcc, fs)
             src += Klatt(lit.F2, lit.B2, src, fs)
             src += Klatt(lit.F3, lit.B3, src, fs)
             src += Klatt(F4, 300, src, fs)
             src += Klatt(F5, 250, src, fs)
         
-        if lit.type == "fric":
+        elif lit.type == "fric":
+            #here parrarel
             src = Klatt(lit.F1, lit.B1, srcc, fs)
             src += Klatt(lit.F2, lit.B2, src, fs)
             src += Klatt(lit.F3, lit.B3, src, fs)
@@ -195,7 +192,7 @@ def test():
         
         
 
-test()
+#test()
 
 # print("min",ross.noise_range)
 # print("max",np.max(src))
@@ -203,9 +200,9 @@ test()
 
 out=butter(out,fs,fs/2-400,"lowpass")
 
-#plo.plot_sig_and_mel(ouutt,out,fs)
+plo.plot_sig_and_mel(ouutt,ouut,fs)
 #plot_sig_and_mel(sig,src,fs)
-#w.write_wav(out,fs,letter)
+w.write_wav(out,fs,letter)
 
 
 

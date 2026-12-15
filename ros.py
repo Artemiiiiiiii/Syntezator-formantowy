@@ -32,18 +32,19 @@ class source_sig:
 
 
     #outputs mixed signal with noise in given ratio
-    def ratio_noise_sig(self,t,fs):
-        self.Ros_src(t,fs)
-        
-        self.noise_filtered()
-        #self.noise()
-        #print("ros",self.ros_out)
-        #print("noi",self.noise_out)
-        self.comb_out=self.ros_out+self.noise_out#*((rat))
-        return self.comb_out*self.Amp         
+    def ratio_noise_sigr(self, t, fs):
+            self.Ros_src(t, fs)
+
+            self.noise_filtered()
+            # self.noise()
+            # print("ros",self.ros_out)
+            # print("noi",self.noise_out)
+            self.comb_out = self.ros_out + self.noise_out# * ((rat))
+
+            return self.comb_out# * self.Amp
 
 
-    # get max and min or ros source for range of noise(proabobbly could be done analaticly)
+            # get max and min or ros source for range of noise(proabobbly could be done analaticly)
     def get_noise_range(self,fs):
         temp=np.zeros(int(fs*self.Period0*2))
         for i in range(int(fs*self.Period0*2)):
@@ -53,6 +54,7 @@ class source_sig:
 
     def reset_noise_filter(self):
         self.prev_nois=[0,0]
+        self.prev_nois_out=[0,0]
 
     #filter noise by coef thtat ate currently set
     def noise_filtered(self):
@@ -110,7 +112,7 @@ class source_sig:
             out=self.Amp*np.cos(np.pi*(self.tp-Too)/(2*Tc))
         else:
             out=0
-
+        self.ros_out=out
         return out
 
 
@@ -128,6 +130,9 @@ class source_sig:
         self.fil_params[0]=g
         self.fil_params[1]=a1
         self.fil_params[2]=a2
-        return g,a1,a2
+
+
+
+        return g,a1, a2
 
 
