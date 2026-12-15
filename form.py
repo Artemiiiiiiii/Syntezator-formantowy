@@ -126,32 +126,36 @@ def test():
     for i in "umjɛram":
         
         lit = phoneme_lut.get(i)
+
+        
+
+
         # print(lit)
         #time in sec
-        time_in_sec = 3 * lit.norm_dur*10**-3
-        Time += time_in_sec
-        #set noise/source ratio for source
-        #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
-        if lit.type == "plsive":
-            ross.Amp = 0.7
-        else:
-            ross.Amp = 0.5
-        
-        rat = lit.noise_ratio  
-        src = np.zeros(int(time_in_sec * fs))
-        for j in range(int(time_in_sec * fs)):
-            src[j]=ross.ratio_noise_sig(rat,i,fs)
+     #  time_in_sec = 3 * lit.norm_dur*10**-3
+     #  Time += time_in_sec
+     #  #set noise/source ratio for source
+     #  #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
+     #  if lit.type == "plsive":
+     #      ross.Amp = 0.7
+     #  else:
+     #      ross.Amp = 0.5
+     #  
+     #  rat = lit.noise_ratio  
+     #  src = np.zeros(int(time_in_sec * fs))
+     #  for j in range(int(time_in_sec * fs)):
+     #      src[j]=ross.ratio_noise_sig(rat,i,fs)
 
-        if lit.type == "nastal":
-            src = antyKlatt(Fnz, 50, src, fs)
-        out0 = Klatt(lit.F1, lit.width, src, fs)
-        out1 = Klatt(lit.F2, lit.width, src, fs)
-        out2 = Klatt(lit.F3, lit.width, src, fs)
-        out3 = Klatt(F4, lit.width, src, fs)
-        out4 = Klatt(F5, lit.width, src, fs)
-        out5 = Klatt(F5, lit.width, src, fs)
+     #  if lit.type == "nastal":
+     #      src = antyKlatt(Fnz, 50, src, fs)
+     #  out0 = Klatt(lit.F1, lit.width, src, fs)
+     #  out1 = Klatt(lit.F2, lit.width, src, fs)
+     #  out2 = Klatt(lit.F3, lit.width, src, fs)
+     #  out3 = Klatt(F4, lit.width, src, fs)
+     #  out4 = Klatt(F5, lit.width, src, fs)
+     #  out5 = Klatt(F5, lit.width, src, fs)
 
-        out = out0 + out1 + out2 + out3 + out4 +out5
+     #  out = out0 + out1 + out2 + out3 + out4 +out5
         chunks.append(out)
     finale_out = np.concatenate(chunks)
     w.write_wav(finale_out, fs, "wszystko")
