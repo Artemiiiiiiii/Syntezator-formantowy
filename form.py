@@ -14,9 +14,13 @@ from letters import phoneme_lut
 
 Amp = 0.5 #amplitude of gloattl signal
 Period0 = 1 / 100 #[s] okres pulsu
-Open_time = 0.3 #part of pulse period when glottis is open
-Transition_time = 0.01 #part of pulse period when glottis opens/closes
+Open_time = 0.05 #part of pulse period when glottis is open
+Transition_time = 0.8 #part of pulse period when glottis opens/closes
 fs = 48000
+def butter(signal,fs,cutf,type):
+
+    c1,c2=si.butter(N=4,Wn=cutf,fs=fs,btype=type)
+    return si.filtfilt(c1,c2,signal)
 
 def Klatt(f, w, src, fs):
     T = 1 / fs
@@ -40,8 +44,8 @@ def antyKlatt(f, w, src, fs):
     betta = 2 * np.exp(-np.pi * w * T) * np.cos(2 * np.pi * f * T)
     alfa = 1 - betta - gamma
     a = 1  / alfa
-    b = -betta / a
-    c = -gamma / a
+    b = -betta / alfa
+    c = -gamma / alfa
     n = src.shape[0]
     y = np.zeros(n)
     y[0] = a * src[0] 
@@ -105,7 +109,7 @@ ouutt=np.zeros(2*fs)
 ouuttt=np.zeros(2*fs)
 
 #call befor using noise
-ross.band_pass(3000,2000,fs)
+ross.band_pass(1000,2000,fs)
 ross.An=0
 for i in range(2*fs):
     ouutt[i]=ross.noise_filtered()
@@ -114,9 +118,10 @@ for i in range(2*fs):
 
     ouut[i]=ross.ratio_noise_sig(i,fs)
     ross.An+=1/(2*fs)
+    #print(ross.An)
 
 
-
+letter="monka"
 
 def test():
     global ross
@@ -130,7 +135,7 @@ def test():
     
     #f0p.get_f0(sim_tim,[0.1],[0.1],[0.2],[0.2],f0)
 
-    for i in "work":
+    for i in letter:
         
         lit = phoneme_lut.get(i)
 
@@ -139,32 +144,6 @@ def test():
 
         # print(lit)
         #time in sec
-<<<<<<< HEAD
-     #  time_in_sec = 3 * lit.norm_dur*10**-3
-     #  Time += time_in_sec
-     #  #set noise/source ratio for source
-     #  #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
-     #  if lit.type == "plsive":
-     #      ross.Amp = 0.7
-     #  else:
-     #      ross.Amp = 0.5
-     #  
-     #  rat = lit.noise_ratio  
-     #  src = np.zeros(int(time_in_sec * fs))
-     #  for j in range(int(time_in_sec * fs)):
-     #      src[j]=ross.ratio_noise_sig(rat,i,fs)
-
-     #  if lit.type == "nastal":
-     #      src = antyKlatt(Fnz, 50, src, fs)
-     #  out0 = Klatt(lit.F1, lit.width, src, fs)
-     #  out1 = Klatt(lit.F2, lit.width, src, fs)
-     #  out2 = Klatt(lit.F3, lit.width, src, fs)
-     #  out3 = Klatt(F4, lit.width, src, fs)
-     #  out4 = Klatt(F5, lit.width, src, fs)
-     #  out5 = Klatt(F5, lit.width, src, fs)
-
-     #  out = out0 + out1 + out2 + out3 + out4 +out5
-=======
         time_in_sec = 3 * lit.norm_dur*10**-3
         Time += time_in_sec
         #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
@@ -174,39 +153,45 @@ def test():
             ross.Amp = 0.5
         
         rat = lit.noise_ratio  
-        src = np.zeros(int(time_in_sec * fs))
+        srcc = np.zeros(int(time_in_sec * fs))
         for j in range(int(time_in_sec * fs)):
-            src[j]=ross.ratio_noise_sig(rat,i,fs)
+            srcc[j]=ross.Ros_src(i,fs)
+            #src[j]=ross.ratio_noise_sig(rat,i,fs)
 
         if lit.type == "nastal":
-            src = antyKlatt(Fnz, 50, src, fs)
-        out0 = Klatt(lit.F1, lit.B1, src, fs)
-        out1 = Klatt(lit.F2, lit.B2, src, fs)
-        out2 = Klatt(lit.F3, lit.B3, src, fs)
-        out3 = Klatt(F4, lit.B1, src, fs)
-        out4 = Klatt(F5, lit.B2, src, fs)
-        out5 = Klatt(F5, lit.B3, src, fs)
-
-        out = out0 + out1 + out2 + out3 + out4 +out5
+            srcc = antyKlatt(Fnz, 100, srcc, fs)
+            srcc = antyKlatt(Fnz, 100, srcc, fs)
+        src = Klatt(lit.F1, lit.B1, srcc, fs)
+        src += Klatt(lit.F2, lit.B2, src, fs)
+        src += Klatt(lit.F3, lit.B3, src, fs)
+        src += Klatt(F4, 300, src, fs)
+        src += Klatt(F5, 250, src, fs)
+        out=src
+#        out = out0 + out1 + out2 + out3 + out4 +out5
         np.clip(out, 0, 1)
->>>>>>> a84d965 (letter from Klat)
         chunks.append(out)
     finale_out = np.concatenate(chunks)
-    w.write_wav(finale_out, fs, "wszystko")
+   
+    finale_out=butter(finale_out,fs,fs/2-400,"lowpass")
+    
+    plo.plot_sig_and_mel(finale_out,srcc,fs)
+    w.write_wav(finale_out,fs,letter)
     print(Time)
 
         
         
 
-#test()
+test()
 
 # print("min",ross.noise_range)
 # print("max",np.max(src))
 # print("min",np.min(src))
 
-plo.plot_sig_and_mel(ouutt,ouuttt,fs)
+out=butter(out,fs,fs/2-400,"lowpass")
+
+#plo.plot_sig_and_mel(ouutt,out,fs)
 #plot_sig_and_mel(sig,src,fs)
-w.write_wav(out,fs,letter)
+#w.write_wav(out,fs,letter)
 
 
 

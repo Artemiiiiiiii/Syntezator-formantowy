@@ -21,6 +21,7 @@ class source_sig:
 
         self.comb_out=0
 
+        self.Ar=0.5
         self.An=0.5#amplitude of noise 
         self.fil_params=[0,0,0]#params for filtering noise: g,a1,a2
         self.noise_range=[0,0]#min, max val for gneration of noise (maybe should add step as well?)
