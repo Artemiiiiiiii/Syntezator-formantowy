@@ -23,9 +23,9 @@ class source_sig:
 
         self.Ar=0.5
         self.An=0.5#amplitude of noise
+        self.noise_ratio = 0
         self.fil_params=[0,0,0]#params for filtering noise: g,a1,a2
         self.noise_range=[0,0]#min, max val for gneration of noise (maybe should add step as well?)
-
 
 
 
@@ -35,11 +35,11 @@ class source_sig:
     def ratio_noise_sig(self,  fs):
         self.Ros_src(fs)
 
-        self.noise_filtered()
-        # self.noise()
+       # self.noise_filtered()
+        self.noise()
         # print("ros",self.ros_out)
         # print("noi",self.noise_out)
-        self.comb_out = self.ros_out + self.noise_out# * ((rat))
+        self.comb_out = np.cos(self.noise_ratio * np.pi / 2) * self.ros_out + np.sin(self.noise_ratio * np.pi / 2) * self.noise_out
 
         return self.comb_out# * self.Amp
 
@@ -49,16 +49,16 @@ class source_sig:
         temp=np.zeros(int(fs*self.Period0*2))
         for i in range(int(fs*self.Period0*2)):
             temp[i]=self.Ros_src(fs)
-        self.noise_range[0]=np.min(temp)
-        self.noise_range[1]=np.max(temp)
-
+        self.noise_range[0]= 0
+        self.noise_range[1]=1
+    
     def reset_noise_filter(self):
         self.prev_nois=[0,0]
         self.prev_nois_out=[0,0]
 
     #filter noise by coef thtat ate currently set
     def noise_filtered(self):
-        temp_noise=self.An*np.random.default_rng().choice(np.arange(self.noise_range[0],self.noise_range[1],1e-3))
+        temp_noise= self.An * np.random.default_rng().choice(np.arange(self.noise_range[0],self.noise_range[1],1e-3))
         #fil_noise=(unfil_noise-pprev_unfil_noise)*gamma-a1*prev_fil_noise-a2*pprev_fil_noise
         self.noise_out=(temp_noise-self.prev_nois[1])*self.fil_params[0]-self.fil_params[1]*self.prev_nois_out[0]-self.fil_params[2]*self.prev_nois_out[1]
 
@@ -74,7 +74,7 @@ class source_sig:
 
 
     def noise(self):
-        self.noise_out=self.An*np.random.default_rng().choice(np.arange(self.noise_range[0],self.noise_range[1],1e-3))
+        self.noise_out=np.random.default_rng().choice(np.arange(self.noise_range[0],self.noise_range[1],1e-3))
         return self.noise_out
 
 
