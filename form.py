@@ -12,7 +12,7 @@ import plot as plo
 from letters import phoneme_lut
 
 
-letter="wiityuusss"
+letter="brzęczyszczykiewicz"
 Amp = 8 #amplitude of gloattl signal
 Period0 = 1 / 150 #[s] okres pulsu
 Open_time = 0.05 #part of pulse period when glottis is open
@@ -57,8 +57,8 @@ def antyKlatt(f, w, src, fs):
 
 def db2lin(decybels):
     MAX_DB_VALUE = 88
-    if decybels is None:
-        return 1
+    if decybels is None or decybels == 0:
+        return 0
     return 10**((decybels - MAX_DB_VALUE) / 20)
 
 sim_tim=3
@@ -79,21 +79,6 @@ def do_src(sim_tim,fs):
 src = do_src(sim_tim, fs)
 out = np.zeros(src.shape[0])
 
-
-
-
-def loop(let,time,fs):
-
-    text = "aiu"
-    
-    src = np.zeros(time*fs)
-    sectoins_sec = [1,1,1]
-    
-    c = 1
-
-    # for i in range(time*fs):
-            
-        # klatt(src[])
 
 
 if np.max(np.abs(src)) > 0:
@@ -151,15 +136,23 @@ def test():
     Time = 0
     ross.get_noise_range(fs)
     #f0p.get_f0(sim_tim,[0.1],[0.1],[0.2],[0.2],f0)
+    is_previous_digraph = False
+    for idx, i in enumerate(letter):
 
-    for i in letter:
+        if is_previous_digraph:
+            is_previous_digraph = False
+            continue
 
         if i == " " or i == ".":
             out = np.zeros(int(0.3 * fs))
             chunks.append(out)
             continue
 
-        lit = phoneme_lut.get(i)
+        if idx < len(letter) - 1 and i + letter[idx+1] in phoneme_lut:
+            lit = phoneme_lut.get(i + letter[idx+1])
+            is_previous_digraph = True
+        else:
+            lit = phoneme_lut.get(i)
 
         
 
@@ -169,7 +162,7 @@ def test():
         time_in_sec = 3 * lit.norm_dur*10**-3
         Time += time_in_sec
         #src= ros.source_sig(Amp, Period0, Open_time, Transition_time)
-        if lit.type == "plsive":
+        if lit.type == "plosive":
             ross.Amp = 0.7
         else:
             ross.Amp = 0.5
@@ -219,8 +212,8 @@ def test():
             out =  out1 + out2 + out3 + out4 + out5 + out6 + out7
         
         #out = out0 + out1 + out2 + out3 + out4 +out5
-        np.clip(out, 0, 1)
-        np.clip(srcc, 0, 1)
+        out = np.clip(out, 0, 1)
+        srcc = np.clip(srcc, 0, 1)
         chunks.append(out)
         sr_chunks.append(srcc)
 

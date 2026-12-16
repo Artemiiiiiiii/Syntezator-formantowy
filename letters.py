@@ -77,4 +77,14 @@ phoneme_lut: dict[str, letter] = {
     "a":   letter(F1=660, F2=1200, F3=2550, B1=100, B2=70,  B3=200, time=145.0, type="normal", mdur=85.0, ndur=145.0, noi_r=0.00),
     # "a":   letter(F1=640, F2=1230, F3=2550, B1=80,  B2=70,  B3=140, time=145.0, type="normal", mdur=85.0, ndur=145.0, noi_r=0.00),
     # "o":   letter(F1=550, F2=960,  F3=2400, B1=80,  B2=50,  B3=130, time=140.0, type="normal", mdur=80.0, ndur=140.0, noi_r=0.00),
+    "ą":   letter(F1=560, F2=980,  F3=2500, B1=90,  B2=110, B3=120, time=130.0, type="normal",  mdur=70.0, ndur=130.0, noi_r=0.03),  
+    "ę":   letter(F1=510, F2=1660, F3=2480, B1=75,  B2=100, B3=200, time=125.0, type="normal",  mdur=65.0, ndur=125.0, noi_r=0.03),  
+    "rz":  letter(F1=300, F2=1840, F3=2750, B1=120, B2=90,  B3=240, time=110.0, type="normal",  mdur=55.0, ndur=110.0, noi_r=0.60, A2=0, A3=50, A4=45, A5=45, A6=44, AB=0),
+    "ż":   letter(F1=280, F2=1840, F3=2750, B1=110, B2=90,  B3=240, time=110.0, type="normal",  mdur=55.0, ndur=110.0, noi_r=0.62, A2=0, A3=50, A4=45, A5=45, A6=44, AB=0),
+    "ch":  letter(F1=350, F2=1500, F3=2500, B1=220, B2=140, B3=220, time=115.0, type="normal",  mdur=55.0, ndur=115.0, noi_r=0.88, A2=0, A3=40, A4=45, A5=45, A6=42, AB=52),
+    "ó":   letter(F1=350, F2=1250, F3=2200, B1=65,  B2=110, B3=140, time=115.0, type="normal",  mdur=60.0, ndur=115.0, noi_r=0.00),  
+    "sz":  letter(F1=300, F2=1840, F3=2750, B1=200, B2=100, B3=300, time=140.0, type="normal",  mdur=75.0, ndur=140.0, noi_r=0.92, A2=0, A3=57, A4=48, A5=48, A6=46, AB=0), 
+    "cz":  letter(F1=350, F2=1800, F3=2820, B1=200, B2=90,  B3=300, time=125.0, type="plosive", mdur=70.0, ndur=125.0, noi_r=0.85, A2=0, A3=44, A4=60, A5=53, A6=53, AB=0), 
+    "h":  letter(F1=350, F2=1500, F3=2500, B1=220, B2=140, B3=220, time=115.0, type="normal",  mdur=55.0, ndur=115.0, noi_r=0.88, A2=0, A3=40, A4=45, A5=45, A6=42, AB=52),
+
 }
